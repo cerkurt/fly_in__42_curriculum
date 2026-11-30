@@ -9,8 +9,7 @@ graph_instance = graph.Graph()
 def test_route_finder() -> None:
     print("==== Test pathfinder route find ====\n")
     parsed_map = parser_instance.parse_map(
-        "/Users/ceren/Desktop/Codam/Milestone_03"
-        "/fly_in/maps/hard/02_capacity_hell.txt"
+        "maps/hard/03_ultimate_challenge.txt"
     )
 
     drone_count, map_graph = parsed_map
@@ -22,6 +21,9 @@ def test_route_finder() -> None:
         elif zone.hub_type == "end_hub":
             end_zone = zone
 
-    solved_path = pathfinder_instance.find_route(start_zone, end_zone)
+    route_cost, solved_path = pathfinder_instance.find_route(
+        start_zone, end_zone
+    )
 
+    print(f"Shortest route move cost: {route_cost}")
     print(*solved_path, sep="\n")

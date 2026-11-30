@@ -52,10 +52,10 @@ Hedef: Drone'ların start ile end arasındaki geçerli yollarını bulmak.
 ✅ Graph class'ını adjacency list kullanarak oluştur.
 ✅ Zone ve Connection nesnelerini graph içerisinde sakla.
 ✅ Bidirectional connection erişimini doğrula.
-[ ] Blocked zone'ları pathfinding dışında bırak.
+✅ Blocked zone'ları pathfinding dışında bırak.
 ✅ Start ile end arasında bağlantı olup olmadığını kontrol et.
 ✅ İlk olarak BFS ile basit shortest path algoritması geliştir.
-[ ] Restricted zone için 2, normal/priority zone için 1 movement cost uygula.
+✅ Restricted zone için 2, normal/priority zone için 1 movement cost uygula.
 [ ] Weighted shortest path için Dijkstra algoritmasını uygula.
 [ ] Eşit maliyetli yollar arasında priority zone tercihini tasarla.
 [ ] Birden fazla alternatif yol bulabilen bir yaklaşım oluştur.

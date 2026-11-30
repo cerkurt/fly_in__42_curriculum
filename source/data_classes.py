@@ -16,11 +16,14 @@ class ZoneType(str, Enum):
 
     # Standard zone with 1 turn movement cost. (default)
     NORMAL = "normal"
+
     # Inaccessible zone. Drones must not enter or pass through this zone.
     # Any path using it is invalid.
     BLOCKED = "blocked"
+
     # A sensitive or dangerous zone. Movement to this zone costs 2 turns.
     RESTRICTED = "restricted"
+
     # A preferred zone. Movement to this zone costs 1 turn but should be
     # prioritized in pathfinding.
     PRIORITY = "priority"

@@ -1,6 +1,7 @@
 from . import data_classes, graph
 
 from collections import deque
+import heapq
 
 
 class Pathfinder:
@@ -11,29 +12,33 @@ class Pathfinder:
 
     def find_route(
         self, start_zone: data_classes.Zone, end_zone: data_classes.Zone
-    ) -> list[data_classes.Zone]:
-        discovered_zone_names: set[str] = set()
-        discovered_zone_names.add(start_zone.name)
-
-        zones_to_visit: deque[data_classes.Zone] = deque()
-        zones_to_visit.append(start_zone)
+    ) -> tuple[int, list[data_classes.Zone]]:
+        zones_to_visit: list[tuple[int, str]] = []
+        heapq.heappush(zones_to_visit, (0, start_zone.name))
 
         path_family_tree: dict[str, data_classes.Zone | None] = {}
         path_family_tree[start_zone.name] = None
 
-        while len(zones_to_visit) != 0:
-            current_zone = zones_to_visit.popleft()
+        best_cost: dict[str, int] = {}
+        best_cost[start_zone.name] = 0
 
-            if current_zone == end_zone:
+        while len(zones_to_visit) != 0:
+            zone_cost, current_zone_name = heapq.heappop(zones_to_visit)
+
+            if current_zone_name == end_zone.name:
                 break
 
-            current_neighbors = self.graph.get_neighbors(current_zone.name)
+            current_neighbors = self.graph.get_neighbors(current_zone_name)
 
             for neighbor in current_neighbors:
-                if neighbor.name not in discovered_zone_names:
-                    zones_to_visit.append(neighbor)
-                    discovered_zone_names.add(neighbor.name)
-                    path_family_tree[neighbor.name] = current_zone
+                if neighbor.zone_type == data_classes.ZoneType.BLOCKED:
+                    continue
+
+                if (neighbor.name not in best_cost.keys()) or (
+                    zone_cost < min(best_cost.values())
+                ):
+                    best_cost[current_zone_name] = zone_cost
+                    path_family_tree[neighbor.name] = current_zone_name
 
         if end_zone.name not in path_family_tree.keys():
             raise ValueError(
@@ -50,4 +55,24 @@ class Pathfinder:
 
         solved_route = list(reversed(backtrace_path_list))
 
-        return solved_route
+        route_cost = 0
+        for zone in solved_route[1:]:
+            if zone.zone_type in [
+                data_classes.ZoneType.NORMAL,
+                data_classes.ZoneType.PRIORITY,
+            ]:
+                route_cost += 1
+            elif zone.zone_type == data_classes.ZoneType.RESTRICTED:
+                route_cost += 2
+
+        return (route_cost, solved_route)
+
+
+"""Dijkstra’da discovered_zone_names set’ine ayrıca ihtiyacın yok. best_cost 
+sözlüğü zaten bir zone’u keşfedip keşfetmediğini de söylüyor. Zone’un adı 
+sözlükte varsa, ona ulaşan bir rota bulmuşsun demektir.
+
+Komşu döngüsünde de eski neighbor.name not in discovered_zone_names 
+kontrolünü değiştiriyorsun. Komşuyu ilk kez gördüysen veya ona daha 
+düşük cost’la ulaşabiliyorsan best_cost ve parent kaydını güncelleyip 
+queue’ya eklersin. Asıl fark bu ikinci koşul."""
