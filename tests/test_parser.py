@@ -9,10 +9,7 @@ parser_instance = parser.Parser()
 
 def test_parse_linear_map() -> None:
     print("==== Test parse linear map ====\n")
-    parsed_map = parser_instance.parse_map(
-        "/Users/ceren/Desktop/Codam/Milestone_03"
-        "/fly_in/maps/easy/01_linear_path.txt"
-    )
+    parsed_map = parser_instance.parse_map("maps/easy/01_linear_path.txt")
 
     drone_count, map_graph = parsed_map
 
@@ -37,10 +34,7 @@ def test_parse_linear_map() -> None:
 
 def test_parse_metadata_with_whitespace() -> None:
     print("==== Test parse metadata with space ====\n")
-    parsed_map = parser_instance.parse_map(
-        "/Users/ceren/Desktop/Codam/Milestone_03/"
-        "fly_in/maps/easy/02_simple_fork.txt"
-    )
+    parsed_map = parser_instance.parse_map("maps/easy/02_simple_fork.txt")
 
     drone_count, map_graph = parsed_map
     print(f"Map drone count: {drone_count}")
@@ -58,9 +52,6 @@ def test_parse_metadata_with_whitespace() -> None:
 
 def test_reject_regular_hub_with_invalid_capacity() -> None:
     with pytest.raises(ValueError) as exc_info:
-        parser_instance.parse_map(
-            "/Users/ceren/Desktop/Codam/Milestone_03"
-            "/fly_in/maps/easy/03_basic_capacity.txt"
-        )
+        parser_instance.parse_map("maps/easy/03_basic_capacity.txt")
 
     assert "Max drone count must be a positive integer" in str(exc_info.value)

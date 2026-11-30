@@ -56,8 +56,8 @@ Hedef: Drone'ların start ile end arasındaki geçerli yollarını bulmak.
 ✅ Start ile end arasında bağlantı olup olmadığını kontrol et.
 ✅ İlk olarak BFS ile basit shortest path algoritması geliştir.
 ✅ Restricted zone için 2, normal/priority zone için 1 movement cost uygula.
-[ ] Weighted shortest path için Dijkstra algoritmasını uygula.
-[ ] Eşit maliyetli yollar arasında priority zone tercihini tasarla.
+✅ Weighted shortest path için Dijkstra algoritmasını uygula.
+✅ Eşit maliyetli yollar arasında priority zone tercihini tasarla.
 [ ] Birden fazla alternatif yol bulabilen bir yaklaşım oluştur.
 [ ] Disconnected graph, cycle, dead end ve tek bağlantılı yolları test et.
 [ ] Pathfinding sonuçlarını tekrar kullanmak için caching ihtiyacını değerlendir.
