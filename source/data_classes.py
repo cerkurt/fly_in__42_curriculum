@@ -52,9 +52,11 @@ class Connection(BaseModel):
 
 @dataclass
 class Drone:
-    """Contains the ID, position, status and the route assigned to it."""
+    """Contains the ID, position, status, route and the route index assigned
+    to it."""
 
     drone_id: int
     position: Zone | Connection
     transit_destination: Zone | None = None
     route: list[Zone] | None = None
+    route_index: int = 0

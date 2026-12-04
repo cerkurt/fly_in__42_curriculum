@@ -23,6 +23,7 @@ class Graph:
 
     def get_connections(self, zone_name: str) -> list[data_classes.Connection]:
         result_list: list[data_classes.Connection] = []
+
         if zone_name not in self.connections_by_zone.keys():
             return result_list
         else:

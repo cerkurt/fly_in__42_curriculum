@@ -10,7 +10,12 @@ class Pathfinder:
         self.graph = graphic_object
 
     def find_route(
-        self, start_zone: data_classes.Zone, end_zone: data_classes.Zone
+        self,
+        start_zone: data_classes.Zone,
+        end_zone: data_classes.Zone,
+        excluded_object: (
+            data_classes.Zone | data_classes.Connection | None
+        ) = None,
     ) -> tuple[int, list[data_classes.Zone]]:
         zones_to_visit: list[tuple[int, int, str]] = [(0, 0, start_zone.name)]
 
@@ -36,6 +41,24 @@ class Pathfinder:
             for neighbor in current_neighbors:
                 if neighbor.zone_type == data_classes.ZoneType.BLOCKED:
                     continue
+
+                if excluded_object is not None:
+                    if isinstance(excluded_object, data_classes.Zone):
+                        if neighbor.name == excluded_object.name:
+                            continue
+
+                    elif isinstance(excluded_object, data_classes.Connection):
+                        zone_a_name = excluded_object.zone_a.name
+                        zone_b_name = excluded_object.zone_b.name
+
+                        if (
+                            current_zone_name == excluded_object.zone_a.name
+                            and neighbor.name == zone_b_name
+                        ) or (
+                            current_zone_name == excluded_object.zone_b.name
+                            and neighbor.name == zone_a_name
+                        ):
+                            continue
 
                 move_to_neighbor_cost = 1
                 if neighbor.zone_type == data_classes.ZoneType.RESTRICTED:
@@ -83,44 +106,43 @@ class Pathfinder:
 
         solved_route = list(reversed(backtrace_path_list))
 
-        route_cost = 0
-        for zone in solved_route[1:]:
-            if zone.zone_type in [
-                data_classes.ZoneType.NORMAL,
-                data_classes.ZoneType.PRIORITY,
-            ]:
-                route_cost += 1
-            elif zone.zone_type == data_classes.ZoneType.RESTRICTED:
-                route_cost += 2
+        route_cost = best_score_by_zone[end_zone.name][0]
 
         return (route_cost, solved_route)
 
     def find_alternative_routes(
         self,
-        zone_list: list[data_classes.Zone],
-        connection_list: list[data_classes.Connection],
-        drone_count: int,
-    ) -> list[list[data_classes.Zone]]:
-        if len(zone_list) == 0 or len(connection_list) == 0:
+        main_route_list: list[data_classes.Zone],
+        main_connection_list: list[data_classes.Connection],
+    ) -> list[tuple[int, list[data_classes.Zone]]]:
+        if len(main_route_list) == 0 or len(main_connection_list) == 0:
             raise ValueError
 
-        remove_index = 0
-        zone_list_lenght = len(zone_list)
-        while remove_index in range(zone_list_lenght - 1):
-            zone_list.remove(remove_index)
+        start_zone = main_route_list[0]
+        end_zone = main_route_list[len(main_route_list) - 1]
 
-            start_zone = zone_list[0]
-            end_zone = zone_list[zone_list_lenght - 1]
+        alternative_routes: list[tuple[int, list[data_classes.Zone]]] = []
+        for zone in main_route_list:
+            if zone.name not in [start_zone.name, end_zone.name]:
+                try:
+                    alternative_route = self.find_route(
+                        start_zone, end_zone, zone
+                    )
+                except ValueError:
+                    continue
 
-            start_zone_drone_cap = start_zone.max_drones
-            start_zone_connection_cap = self.graph.get_connections(
-                start_zone.name
-            )
-            end_zone_drone_cap = end_zone.max_drones
-            end_zone_connection_cap = self.graph.get_connections(end_zone.name)
+                if alternative_route not in alternative_routes:
+                    alternative_routes.append(alternative_route)
 
-            if start_zone_drone_cap > start_zone_connection_cap:
+        for connection in main_connection_list:
+            try:
+                alternative_route = self.find_route(
+                    start_zone, end_zone, connection
+                )
+            except ValueError:
+                continue
 
-            route_cost, solved_path = self.find_route(start_zone, end_zone)
+            if alternative_route not in alternative_routes:
+                alternative_routes.append(alternative_route)
 
-        raise NotImplementedError
+        return alternative_routes

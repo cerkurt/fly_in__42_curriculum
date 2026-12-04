@@ -1,0 +1,12 @@
+nb_drones: 1
+
+start_hub: start 0 0
+hub: junction 1 0
+hub: dead_end 1 1
+hub: through 2 0
+end_hub: goal 3 0
+
+connection: start-junction
+connection: junction-dead_end
+connection: junction-through
+connection: through-goal

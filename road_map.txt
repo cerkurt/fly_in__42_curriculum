@@ -58,10 +58,11 @@ Hedef: Drone'ların start ile end arasındaki geçerli yollarını bulmak.
 ✅ Restricted zone için 2, normal/priority zone için 1 movement cost uygula.
 ✅ Weighted shortest path için Dijkstra algoritmasını uygula.
 ✅ Eşit maliyetli yollar arasında priority zone tercihini tasarla.
-[ ] Birden fazla alternatif yol bulabilen bir yaklaşım oluştur.
-[ ] Disconnected graph, cycle, dead end ve tek bağlantılı yolları test et.
-[ ] Pathfinding sonuçlarını tekrar kullanmak için caching ihtiyacını değerlendir.
-
+✅  Birden fazla alternatif yol bulabilen bir yaklaşım oluştur.
+✅ Disconnected graph, cycle, dead end ve tek bağlantılı yolları test et.
+✅ Pathfinding sonuçlarını tekrar kullanmak için caching ihtiyacını değerlendir.
+Not: Rotalar başlangıçta bir kez hesaplanacak. Simülasyonda tekrar eden rota 
+aramaları oluşursa cache yeniden değerlendirilecek.
 
 Algoritma Görevi
 BFS	Basit: eşit maliyetli graph üzerinde en kısa yolu bulmak
@@ -81,8 +82,8 @@ kaçınıyor ve weighted cost'ları doğru hesaplıyorsun.
 
 Phase 4 — Core Simulation Engine
 Hedef: Drone'ları gerçek turn'ler üzerinden hareket ettirmek.
-[ ] Her drone için benzersiz ID, konum, hedef rota ve hareket durumunu sakla.
-[ ] Bütün drone'ları başlangıçta start zone'a yerleştir.
+✅ Her drone için benzersiz ID, konum, hedef rota ve hareket durumunu sakla.
+✅ Bütün drone'ları başlangıçta start zone'a yerleştir.
 [ ] Discrete turn loop oluştur.
 [ ] Her turn başında zone occupancy ve connection usage bilgilerini hesapla.
 [ ] Her drone için move veya wait kararı üret.
