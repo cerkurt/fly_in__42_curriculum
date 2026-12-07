@@ -67,13 +67,11 @@ def test_disconnected_map() -> None:
     drone_count, map_graph = parsed_map
     pathfinder_instance = pathfinder.Pathfinder(map_graph)
 
-    for zone in map_graph.zones_dictionary.values():
-        if zone.hub_type == "start_hub":
-            start_zone = zone
-        elif zone.hub_type == "end_hub":
-            end_zone = zone
-
-    pytest.raises(ValueError, match="Cannot reach the end zone")
+    with pytest.raises(ValueError, match="Cannot reach the end zone"):
+        pathfinder_instance.find_route(
+            map_graph.zones_dictionary["start"],
+            map_graph.zones_dictionary["goal"],
+        )
 
 
 def test_cycle_map() -> None:
