@@ -225,7 +225,6 @@ class Parser:
 
         return new_zone
 
-    # tuple[graph.Graph, int]
     def parse_map(self, path: str) -> tuple[int, graph.Graph]:
         with open(path, "r") as map_file:
             text_lines = map_file.readlines()

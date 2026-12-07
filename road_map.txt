@@ -84,16 +84,16 @@ Phase 4 — Core Simulation Engine
 Hedef: Drone'ları gerçek turn'ler üzerinden hareket ettirmek.
 ✅ Her drone için benzersiz ID, konum, hedef rota ve hareket durumunu sakla.
 ✅ Bütün drone'ları başlangıçta start zone'a yerleştir.
-[ ] Discrete turn loop oluştur.
-[ ] Her turn başında zone occupancy ve connection usage bilgilerini hesapla.
-[ ] Her drone için move veya wait kararı üret.
-[ ] Bir turn içerisinde aynı drone'un birden fazla hareket etmesini engelle.
-[ ] Normal zone'a girişin 1 turn sürdüğünü uygula.
-[ ] Start ve end zone'ları sınırsız kapasiteyle işle.
-[ ] Bir zone'dan çıkan drone'un aynı turn içerisinde kapasite boşaltmasını destekle.
-[ ] Aynı turn içindeki hareketleri eşzamanlı olarak değerlendir ve uygula.
-[ ] End zone'a ulaşan drone'u delivered olarak işaretle.
-[ ] Bütün drone'lar teslim edildiğinde simülasyonu bitir.
+✅ Discrete turn loop oluştur.
+✅ Her turn başında zone occupancy ve connection usage bilgilerini hesapla.
+✅ Her drone için move veya wait kararı üret.
+✅ Bir turn içerisinde aynı drone'un birden fazla hareket etmesini engelle.
+✅ Normal zone'a girişin 1 turn sürdüğünü uygula.
+✅ Start ve end zone'ları sınırsız kapasiteyle işle.
+✅ Bir zone'dan çıkan drone'un aynı turn içerisinde kapasite boşaltmasını destekle.
+✅ Aynı turn içindeki hareketleri eşzamanlı olarak değerlendir ve uygula.
+✅ End zone'a ulaşan drone'u delivered olarak işaretle.
+✅ Bütün drone'lar teslim edildiğinde simülasyonu bitir.
 [ ] Deadlock veya ilerleme olmaması durumları için güvenli kontrol oluştur.
 
 Buradaki en önemli tasarım kararı two-phase update kullanmak.
@@ -125,15 +125,15 @@ ulaşıyor ve her turn deterministik şekilde ilerliyor.
 
 Phase 5 — Advanced Movement & Capacity Rules
 Hedef: Subject'in en kritik hareket kurallarını eksiksiz uygulamak.
-[ ] max_drones=N kapasitesini her normal, restricted ve priority zone için uygula.
-[ ] max_link_capacity=N sınırını her iki yöndeki toplam eşzamanlı kullanım için uygula.
-[ ] Restricted zone'a girişin tam 2 turn sürmesini sağla.
-[ ] Restricted zone'a giderken ilk turn'de drone'u connection üzerinde in-flight durumuna geçir.
-[ ] İkinci turn'de drone'un mutlaka restricted zone'a varmasını sağla.
-[ ] Restricted zone'da varış kapasitesini harekete başlamadan önce garanti altına al.
-[ ] In-flight drone'ların connection kapasitesini doğru kullanmasını sağla.
-[ ] Aynı turn'de bir drone çıkarken başka drone'un zone'a girmesini destekle.
-[ ] Çakışan hareket taleplerinde güvenli bekleme kararı ver.
+✅ max_drones=N kapasitesini her normal, restricted ve priority zone için uygula.
+✅ max_link_capacity=N sınırını her iki yöndeki toplam eşzamanlı kullanım için uygula.
+✅ Restricted zone'a girişin tam 2 turn sürmesini sağla.
+✅ Restricted zone'a giderken ilk turn'de drone'u connection üzerinde in-flight durumuna geçir.
+✅ İkinci turn'de drone'un mutlaka restricted zone'a varmasını sağla.
+✅ Restricted zone'da varış kapasitesini harekete başlamadan önce garanti altına al.
+✅ In-flight drone'ların connection kapasitesini doğru kullanmasını sağla.
+✅ Aynı turn'de bir drone çıkarken başka drone'un zone'a girmesini destekle.
+✅ Çakışan hareket taleplerinde güvenli bekleme kararı ver.
 [ ] Head-on movement ve dar boğaz senaryolarını test et.
 [ ] Döngüsel beklemeler ve deadlock senaryoları için testler oluştur.
 
@@ -174,7 +174,7 @@ Hedef: Sadece geçerli değil, düşük turn sayılı çözümler üretmek.
 [ ] Path throughput ve bottleneck capacity hesaplamalarını tasarla.
 [ ] Drone'ların start'tan hangi turn'de çıkacağını optimize et.
 [ ] Gerektiğinde drone'ları bilinçli olarak beklet.
-[ ] Priority zone'ları eşit maliyetli seçeneklerde tercih et.
+✅ Priority zone'ları eşit maliyetli seçeneklerde tercih et.
 [ ] Her turn'de mümkün olan güvenli hareketleri artır.
 [ ] Path reservation ve congestion-aware scheduling uygula.
 [ ] Farklı path dağılımlarının toplam turn sayılarını karşılaştır.
@@ -200,12 +200,12 @@ elde ediliyor.
 
 Phase 7 — Output & Visualization
 Hedef: Subject'in istediği çıktıyı ve zorunlu görsel geri bildirimi sağlamak.
-[ ] Her turn için tam bir movement log satırı üret.
-[ ] D<ID>-<zone> formatını uygula.
-[ ] Restricted zone'a uçuş sırasında D<ID>-<connection> formatını kullan.
-[ ] Hareket etmeyen drone'ları log satırına dahil etme.
-[ ] Delivered drone'ların sonraki turn'lerde tekrar görünmesini engelle.
-[ ] Drone ID sıralamasını deterministik tut.
+✅ Her turn için tam bir movement log satırı üret.
+✅ D<ID>-<zone> formatını uygula.
+✅ Restricted zone'a uçuş sırasında D<ID>-<connection> formatını kullan.
+✅ Hareket etmeyen drone'ları log satırına dahil etme.
+✅ Delivered drone'ların sonraki turn'lerde tekrar görünmesini engelle.
+✅ Drone ID sıralamasını deterministik tut.
 [ ] Terminal renkleriyle zone type veya drone state'lerini göster.
 [ ] Normal hareket log'unu renkli görselleştirmeden ayır.
 [ ] Renkli ve renksiz çıktıların kullanılabilirliğini test et.
@@ -229,15 +229,15 @@ Hedef: Evaluation sırasında farklı map'lerle karşılaştığında sistemin g
 [ ] Pathfinding için blocked, disconnected, weighted ve cyclic graph testlerini tamamla.
 [ ] Simulation için her turn sonunda zone occupancy invariant'larını kontrol et.
 [ ] Connection capacity invariant'larını test et.
-[ ] Restricted movement'ın tam 2 turn sürdüğünü doğrula.
-[ ] Delivered drone sayısının doğru olduğunu kontrol et.
+✅ Restricted movement'ın tam 2 turn sürdüğünü doğrula.
+✅ Delivered drone sayısının doğru olduğunu kontrol et.
 [ ] Hiçbir drone'un kaybolmadığını veya iki konumda birden bulunmadığını doğrula.
 [ ] Farklı drone sayıları ve yüksek kapasiteli bağlantılarla test et.
 [ ] Random küçük map'lerle stress test yap.
 [ ] Bütün subject benchmark map'lerini çalıştır.
 [ ] Turn sayısı, execution time ve başarısız testleri raporla.
 [ ] Regression test oluştur; optimizasyonların eski doğru davranışları bozmadığını kontrol et.
-[ ] make lint ile flake8 ve mypy hatalarını sıfırla.
+✅ make lint ile flake8 ve mypy hatalarını sıfırla.
 [ ] Geçersiz map'lerde traceback yerine kontrollü hata mesajı verildiğini doğrula.
 
 ---

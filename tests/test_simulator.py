@@ -1,6 +1,6 @@
 #  run the file with 'uv run python -m pytest -s -q' from the root
 
-from source import data_classes, parser, pathfinder, simulatior
+from source import data_classes, parser, pathfinder, simulator
 
 
 def test_run_move_turn_advances_one_zone() -> None:
@@ -10,7 +10,7 @@ def test_run_move_turn_advances_one_zone() -> None:
     _, route = pathfinder.Pathfinder(graph).find_route(start, goal)
 
     drone = data_classes.Drone(drone_id=1, position=start, route=route)
-    engine = simulatior.SimulationEngine(graph, [drone], goal)
+    engine = simulator.SimulationEngine(graph, [drone], goal)
 
     expected_turns = [
         ("waypoint1", "moved"),
@@ -54,7 +54,7 @@ def test_run_move_turn_completes_transit() -> None:
         route=route,
         route_index=1,
     )
-    engine = simulatior.SimulationEngine(graph, [drone], goal)
+    engine = simulator.SimulationEngine(graph, [drone], goal)
 
     result = engine.run_move_turn()
 

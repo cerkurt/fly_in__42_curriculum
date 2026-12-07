@@ -2,6 +2,8 @@ from pydantic import BaseModel
 from typing import Literal
 from . import data_classes, graph
 
+from collections.abc import Iterator
+
 
 class DroneTurnState(BaseModel):
     """Record one drone's location and status at the end of a turn."""
@@ -273,12 +275,14 @@ class SimulationEngine:
 
         return final_results
 
-    def run_simulation(self) -> None:
+    def run_simulation(self) -> Iterator[TurnResult]:
         """Run turns until every drone has reached the end hub."""
         while True:
             delivered_counter = 0
 
             turn_result = self.run_move_turn()
+            yield turn_result
+
             for drone in turn_result.drone_states:
                 if drone.current_situation == "delivered":
                     delivered_counter += 1
