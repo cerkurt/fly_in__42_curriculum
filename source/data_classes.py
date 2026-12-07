@@ -60,3 +60,11 @@ class Drone:
     transit_destination: Zone | None = None
     route: list[Zone] | None = None
     route_index: int = 0
+
+
+@dataclass
+class Move:
+    drone: Drone
+    origin: Zone | Connection
+    destination: Zone
+    connection: Connection

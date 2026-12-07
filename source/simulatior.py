@@ -4,29 +4,26 @@ from . import data_classes, graph
 
 
 class DroneTurnState(BaseModel):
+    """Record one drone's location and status at the end of a turn."""
+
     drone_id: int
     current_location: data_classes.Zone | data_classes.Connection
     current_situation: Literal["moved", "in_transit", "waiting", "delivered"]
 
 
 class TurnResult(BaseModel):
+    """Identify a completed turn and record the state of every drone."""
+
     drone_states: list[DroneTurnState]
     turn_round_number: int
 
 
 class SimulationEngine:
-    """Manages the tours, drone movements, waits and capacity controls."""
+    """Plan and apply one turn at a time for drones with assigned routes.
 
-    type Departure = tuple[
-        int, data_classes.Zone, data_classes.Zone, data_classes.Connection
-    ]
-
-    type Move = tuple[
-        int,
-        data_classes.Zone | data_classes.Connection,
-        data_classes.Zone,
-        data_classes.Connection,
-    ]
+    Read start-of-turn positions to collect moves and resolve capacity
+    conflicts. Apply the approved moves together and report the new state.
+    """
 
     def __init__(
         self,
@@ -34,6 +31,7 @@ class SimulationEngine:
         drone_list: list[data_classes.Drone],
         end_zone: data_classes.Zone,
     ) -> None:
+        """Initialize a simulation with the map, drones, and final hub."""
         self.round_counter = 0
         self.graph = graphic_object
         self.drone_list = drone_list
@@ -43,6 +41,7 @@ class SimulationEngine:
     def connection_key(
         connection: data_classes.Connection,
     ) -> tuple[str, str]:
+        """Return a shared capacity key for both directions of a link."""
         first, second = sorted(
             (connection.zone_a.name, connection.zone_b.name)
         )
@@ -51,22 +50,25 @@ class SimulationEngine:
     def collect_movements(
         self,
     ) -> tuple[
-        list[SimulationEngine.Departure],
-        list[SimulationEngine.Move],
+        list[data_classes.Move],
+        list[data_classes.Move],
         dict[str, int],
         dict[tuple[str, str], int],
-        dict[int, data_classes.Drone],
     ]:
-        move_candidates: list[SimulationEngine.Departure] = []
-        arrivals: list[SimulationEngine.Move] = []
-        drone_by_id: dict[int, data_classes.Drone] = {}
+        """Collect proposed departures, mandatory arrivals, and occupancy.
+
+        Return the departure and arrival lists, followed by the start-of-turn
+        counts by zone name and by connection key.
+        """
+        move_candidates: list[data_classes.Move] = []
+        arrivals: list[data_classes.Move] = []
         zone_counts: dict[str, int] = {}
         connection_counts: dict[tuple[str, str], int] = {}
         for drone in self.drone_list:
-            drone_by_id[drone.drone_id] = drone
             position = drone.position
 
             if isinstance(position, data_classes.Connection):
+                # A drone already in transit must reach its zone this turn.
                 key = self.connection_key(position)
                 connection_counts[key] = connection_counts.get(key, 0) + 1
                 destination = drone.transit_destination
@@ -74,15 +76,20 @@ class SimulationEngine:
                     raise ValueError(
                         f"Missing destination for drone {drone.drone_id}"
                     )
-                arrivals.append(
-                    (drone.drone_id, position, destination, position)
+                move_instance = data_classes.Move(
+                    drone=drone,
+                    origin=position,
+                    destination=destination,
+                    connection=position,
                 )
+                arrivals.append(move_instance)
                 continue
 
             zone_counts[position.name] = zone_counts.get(position.name, 0) + 1
             if position.hub_type == data_classes.HubType.END:
                 continue
 
+            # The route index points to the last zone the drone reached.
             next_index = drone.route_index + 1
             if not drone.route or not 0 <= next_index < len(drone.route):
                 raise ValueError(f"Invalid route for {drone.drone_id}")
@@ -95,11 +102,16 @@ class SimulationEngine:
                     connection.zone_a.name,
                     connection.zone_b.name,
                 ):
-                    move_candidates.append(
-                        (drone.drone_id, position, next_zone, connection)
+                    move_instance = data_classes.Move(
+                        drone=drone,
+                        origin=position,
+                        destination=next_zone,
+                        connection=connection,
                     )
+                    move_candidates.append(move_instance)
                     break
             else:
+                # The connection search exhausted the current zone's links.
                 raise ValueError(
                     f"No connection from {position.name} to {next_zone.name}"
                 )
@@ -109,31 +121,45 @@ class SimulationEngine:
             arrivals,
             zone_counts,
             connection_counts,
-            drone_by_id,
         )
 
     def approve_moves(
         self,
-        move_candidates: list[SimulationEngine.Departure],
-        arrivals_list: list[SimulationEngine.Move],
+        move_candidates: list[data_classes.Move],
+        arrivals_list: list[data_classes.Move],
         zone_counts_dict: dict[str, int],
         connection_counts_dict: dict[tuple[str, str], int],
-    ) -> list[SimulationEngine.Move]:
+    ) -> list[data_classes.Move]:
+        """Select moves for this turn by accounting for zone and link capacity.
+
+        Start with the mandatory arrivals. Retry deferred departures when
+        approved moves free space, then return the full list of approved moves.
+        """
         approved_moves = arrivals_list.copy()
         planned_zone_counts = zone_counts_dict.copy()
         planned_connection_counts = connection_counts_dict.copy()
 
-        for _, _, destination, connection in arrivals_list:
-            key = self.connection_key(connection)
+        # An arrival frees its link for this turn and takes a destination slot.
+        for move in arrivals_list:
+            key = self.connection_key(move.connection)
             planned_connection_counts[key] -= 1
-            count = planned_zone_counts.get(destination.name, 0)
-            planned_zone_counts[destination.name] = count + 1
+
+            zone_name = move.destination.name
+            count = planned_zone_counts.get(zone_name, 0)
+            planned_zone_counts[zone_name] = count + 1
 
         pending_moves = move_candidates
         while pending_moves:
-            deferred_moves: list[SimulationEngine.Departure] = []
+            deferred_moves: list[data_classes.Move] = []
             for move in pending_moves:
-                _, current_zone, next_zone, connection = move
+                current_zone = move.origin
+                if not isinstance(current_zone, data_classes.Zone):
+                    raise ValueError(
+                        f"Departure must start in a zone for drone "
+                        f"{move.drone.drone_id}"
+                    )
+                next_zone = move.destination
+                connection = move.connection
                 key = self.connection_key(connection)
                 connection_count = planned_connection_counts.get(key, 0)
                 zone_count = planned_zone_counts.get(next_zone.name, 0)
@@ -147,58 +173,25 @@ class SimulationEngine:
                 )
                 if has_space_on_connection and has_space_in_next_zone:
                     approved_moves.append(move)
+                    # Every new crossing uses one link slot during this turn.
                     planned_connection_counts[key] = connection_count + 1
                     planned_zone_counts[current_zone.name] -= 1
-                    # For a restricted zone, reserve the next-turn arrival.
+
+                    # Count a direct arrival or reserve a restricted arrival
+                    # for the following turn.
                     planned_zone_counts[next_zone.name] = zone_count + 1
                 else:
                     deferred_moves.append(move)
 
-            deferred_moves_by_origin: dict[
-                str, list[SimulationEngine.Departure]
-            ] = {}
+            # A pass with no approvals freed no space for the pending moves.
             if len(deferred_moves) == len(pending_moves):
-                for move in deferred_moves:
-                    drone_id, current_zone, next_zone, connection = move
-                    if (
-                        current_zone.name
-                        not in deferred_moves_by_origin.keys()
-                    ):
-                        deferred_moves_by_origin[current_zone.name] = []
-                    deferred_moves_by_origin[current_zone.name].append(move)
-
-                cycle_moves: list[SimulationEngine.Departure] = []
-
-                for move in deferred_moves:
-                    _, current_zone, _, _ = move
-                    movement_chain = [move]
-                    zone_index_in_chain = {current_zone.name: 0}
-
-                    while True:
-                        _, _, target_zone, _ = movement_chain[-1]
-                        target_name = target_zone.name
-
-                        cycle_start = zone_index_in_chain.get(target_name)
-                        if cycle_start is not None:
-                            cycle_moves = movement_chain[cycle_start:]
-                            break
-
-                        next_moves = deferred_moves_by_origin.get(
-                            target_name, []
-                        )
-                        if len(next_moves) != 1:
-                            break
-
-                        zone_index_in_chain[target_name] = len(movement_chain)
-                        movement_chain.append(next_moves[0])
-
-                    if cycle_moves:
-                        break
                 break
 
             pending_moves = deferred_moves
 
-        for _, _, destination, _ in arrivals_list:
+        # Check mandatory arrivals after accounting for same-turn departures.
+        for move in arrivals_list:
+            destination = move.destination
             capacity = destination.max_drones
             if (
                 capacity is not None
@@ -210,27 +203,30 @@ class SimulationEngine:
 
     def apply_approved_moves(
         self,
-        approved_moves: list[SimulationEngine.Move],
-        drone_by_id: dict[int, data_classes.Drone],
+        approved_moves: list[data_classes.Move],
     ) -> set[int]:
+        """Apply the approved moves and return IDs that reached a zone."""
         moved_ids: set[int] = set()
-        for drone_id, position, next_zone, connection in approved_moves:
-            drone = drone_by_id[drone_id]
+        for move in approved_moves:
+            drone = move.drone
+            destination = move.destination
             if (
-                isinstance(position, data_classes.Zone)
-                and next_zone.zone_type == data_classes.ZoneType.RESTRICTED
+                isinstance(move.origin, data_classes.Zone)
+                and destination.zone_type == data_classes.ZoneType.RESTRICTED
             ):
-                drone.position = connection
-                drone.transit_destination = next_zone
+                drone.position = move.connection
+                drone.transit_destination = destination
             else:
-                drone.position = next_zone
+                # Advance the route index when the drone reaches a zone.
+                drone.position = destination
                 drone.route_index += 1
                 drone.transit_destination = None
-                moved_ids.add(drone_id)
+                moved_ids.add(drone.drone_id)
 
         return moved_ids
 
     def create_final_results(self, moved_ids: set[int]) -> TurnResult:
+        """Advance the turn counter and report each drone's final state."""
         turn_drone_list: list[DroneTurnState] = []
 
         for drone in self.drone_list:
@@ -261,23 +257,24 @@ class SimulationEngine:
         )
 
     def run_move_turn(self) -> TurnResult:
+        """Collect, approve, and apply one turn's moves, then report them."""
         (
             move_candidates,
             arrivals,
             zone_counts,
             connection_counts,
-            drone_by_id,
         ) = self.collect_movements()
 
         approved_moves = self.approve_moves(
             move_candidates, arrivals, zone_counts, connection_counts
         )
-        moved_ids = self.apply_approved_moves(approved_moves, drone_by_id)
+        moved_ids = self.apply_approved_moves(approved_moves)
         final_results = self.create_final_results(moved_ids)
 
         return final_results
 
     def run_simulation(self) -> None:
+        """Run turns until every drone has reached the end hub."""
         while True:
             delivered_counter = 0
 
