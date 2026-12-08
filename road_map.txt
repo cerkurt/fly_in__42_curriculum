@@ -94,7 +94,7 @@ Hedef: Drone'ları gerçek turn'ler üzerinden hareket ettirmek.
 ✅ Aynı turn içindeki hareketleri eşzamanlı olarak değerlendir ve uygula.
 ✅ End zone'a ulaşan drone'u delivered olarak işaretle.
 ✅ Bütün drone'lar teslim edildiğinde simülasyonu bitir.
-[ ] Deadlock veya ilerleme olmaması durumları için güvenli kontrol oluştur.
+✅ Deadlock veya ilerleme olmaması durumları için güvenli kontrol oluştur.
 
 Buradaki en önemli tasarım kararı two-phase update kullanmak.
 
@@ -206,9 +206,9 @@ Hedef: Subject'in istediği çıktıyı ve zorunlu görsel geri bildirimi sağla
 ✅ Hareket etmeyen drone'ları log satırına dahil etme.
 ✅ Delivered drone'ların sonraki turn'lerde tekrar görünmesini engelle.
 ✅ Drone ID sıralamasını deterministik tut.
-[ ] Terminal renkleriyle zone type veya drone state'lerini göster.
-[ ] Normal hareket log'unu renkli görselleştirmeden ayır.
-[ ] Renkli ve renksiz çıktıların kullanılabilirliğini test et.
+✅ Haritada tanımlanan zone renklerini terminalde göster
+✅ Normal hareket log'unu renkli görselleştirmeden ayır.
+✅ Renkli ve renksiz çıktıların kullanılabilirliğini test et.
 [ ] Görsel temsilin nasıl çalıştığını README'de açıkla.
 
 Örnek movement log:
@@ -234,11 +234,11 @@ Hedef: Evaluation sırasında farklı map'lerle karşılaştığında sistemin g
 [ ] Hiçbir drone'un kaybolmadığını veya iki konumda birden bulunmadığını doğrula.
 [ ] Farklı drone sayıları ve yüksek kapasiteli bağlantılarla test et.
 [ ] Random küçük map'lerle stress test yap.
-[ ] Bütün subject benchmark map'lerini çalıştır.
+✅ Bütün subject benchmark map'lerini çalıştır.
 [ ] Turn sayısı, execution time ve başarısız testleri raporla.
 [ ] Regression test oluştur; optimizasyonların eski doğru davranışları bozmadığını kontrol et.
 ✅ make lint ile flake8 ve mypy hatalarını sıfırla.
-[ ] Geçersiz map'lerde traceback yerine kontrollü hata mesajı verildiğini doğrula.
+✅ Geçersiz map'lerde traceback yerine kontrollü hata mesajı verildiğini doğrula.
 
 ---
 

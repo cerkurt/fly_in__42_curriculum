@@ -1,7 +1,7 @@
 export PATH := $(HOME)/.local/bin:$(PATH)
 
 UV = $(HOME)/.local/bin/uv
-MAP ?= maps/hard/03_ultimate_challenge.txt
+MAP ?= maps/medium/02_circular_loop.txt
 
 .PHONY: install run debug clean lint lint-strict
 

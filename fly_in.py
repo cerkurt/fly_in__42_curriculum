@@ -28,7 +28,7 @@ def get_error_location(error: BaseException) -> str:
     )
 
 
-def fly_in(map_path: str) -> None:
+def fly_in(map_path: str, threshold: int | None) -> None:
     parsed_map = parser_instance.parse_map(map_path)
     drone_count, map_graph = parsed_map
 
@@ -116,13 +116,67 @@ def fly_in(map_path: str) -> None:
         print(" ".join(turn_moves), flush=True)
         time.sleep(0.42)
 
+    if threshold is not None:
+        if simulator_instance.round_counter <= threshold:
+            print(
+                f"\n{C.BELOW_THRESHOLD}Total turns: "
+                f"{simulator_instance.round_counter} / {threshold}{C.RESET}",
+                file=sys.stderr,
+            )
+        else:
+            print(
+                f"\n{C.ABOVE_THRESHOLD}Total turns: "
+                f"{simulator_instance.round_counter} / {threshold}{C.RESET}",
+                file=sys.stderr,
+            )
+    else:
+        print(
+            f"\n{C.DEFAULT_COLOR}Total turns: "
+            f"{simulator_instance.round_counter} / "
+            f"(No threshold info){C.RESET}",
+            file=sys.stderr,
+        )
+
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit("Usage: uv run python fly_in.py <map_file_path>")
 
+    easy_maps = [
+        "maps/easy/01_linear_path.txt",
+        "maps/easy/02_simple_fork.txt",
+        "maps/easy/03_basic_capacity.txt",
+    ]
+
+    medium_maps = [
+        "maps/medium/01_dead_end_trap.txt",
+        "maps/medium/02_circular_loop.txt",
+        "maps/medium/03_priority_puzzle.txt",
+    ]
+
+    hard_maps = [
+        "maps/hard/01_maze_nightmare.txt",
+        "maps/hard/02_capacity_hell.txt",
+        "maps/hard/03_ultimate_challenge.txt",
+    ]
+
+    challenger_map = "maps/challenger/01_the_impossible_dream.txt"
+
+    threshold = None
+    if sys.argv[1] in easy_maps:
+        threshold = 10 * 5 // 4
+
+    elif sys.argv[1] in medium_maps:
+        threshold = 30 * 5 // 4
+
+    elif sys.argv[1] in hard_maps:
+        threshold = 60 * 5 // 4
+
+    elif sys.argv[1] == challenger_map:
+        threshold = 43 * 5 // 4
+
     try:
-        fly_in(sys.argv[1])
+        fly_in(sys.argv[1], threshold)
 
     except KeyboardInterrupt as e:
         print(
@@ -149,6 +203,7 @@ if __name__ == "__main__":
 
         elif isinstance(e, ValueError):
             error_message = f"{e}"
+
         else:
             error_message = f"Unexpected error: {e}"
             traceback.print_exception(e)

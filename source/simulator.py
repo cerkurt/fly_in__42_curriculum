@@ -302,6 +302,6 @@ class SimulationEngine:
                     f"{turn_result.turn_round_number}"
                 )
 
-            print(turn_result.turn_round_number)
+            # print(turn_result.turn_round_number)
             if current_delivered_drones == len(turn_result.drone_states):
                 return
