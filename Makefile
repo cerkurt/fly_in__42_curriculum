@@ -1,7 +1,7 @@
 export PATH := $(HOME)/.local/bin:$(PATH)
 
 UV = $(HOME)/.local/bin/uv
-MAP ?= maps/medium/02_circular_loop.txt
+MAP ?= maps/easy/02_simple_fork.txt
 
 .PHONY: install run debug clean lint lint-strict
 

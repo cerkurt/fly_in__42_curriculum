@@ -61,20 +61,30 @@ def fly_in(map_path: str, threshold: int | None) -> None:
 
     _, main_route = pathfinder_instance.find_route(start_zone, end_zone)
 
-    # connections: list[data_classes.Connection] = []
-    # for connection_list in map_graph.connections_by_zone.values():
-    #     connections.extend(connection_list)
+    connections: list[data_classes.Connection] = []
+    for zone in main_route:
+        connection = map_graph.get_connections(zone.name)
+        for connection_name in connection:
+            if connection_name.zone_a.name == next_z
+        connections.append(connection)
 
-    # alternative_routes = pathfinder_instance.find_alternative_routes(
-    #     main_route, connections
-    # )
+    alternative_routes = pathfinder_instance.find_alternative_routes(
+        main_route, connections
+    )
 
     drone_list: list[data_classes.Drone] = []
     for drone_id in range(1, drone_count + 1):
+        assigned_route = main_route
+        if drone_id % 2 != 0:
+            assigned_route = main_route
+        if drone_id % 2 == 0:
+            for route in alternative_routes:
+                assigned_route = route[1]
+
         drone_instance = data_classes.Drone(
             drone_id=drone_id,
             position=start_zone,
-            route=main_route,
+            route=assigned_route,
         )
         drone_list.append(drone_instance)
 
@@ -138,42 +148,31 @@ def fly_in(map_path: str, threshold: int | None) -> None:
         )
 
 
-if __name__ == "__main__":
+def main() -> None:
     if len(sys.argv) != 2:
         sys.exit("Usage: uv run python fly_in.py <map_file_path>")
 
-    easy_maps = [
-        "maps/easy/01_linear_path.txt",
-        "maps/easy/02_simple_fork.txt",
-        "maps/easy/03_basic_capacity.txt",
-    ]
+    map_path = sys.argv[1]
 
-    medium_maps = [
-        "maps/medium/01_dead_end_trap.txt",
-        "maps/medium/02_circular_loop.txt",
-        "maps/medium/03_priority_puzzle.txt",
-    ]
+    turn_limits = {
+        # Easy
+        "01_linear_path.txt": 6,
+        "02_simple_fork.txt": 8,
+        "03_basic_capacity.txt": 6,
+        # Medium
+        "01_dead_end_trap.txt": 12,
+        "02_circular_loop.txt": 15,
+        "03_priority_puzzle.txt": 12,
+        # Hard
+        "01_maze_nightmare.txt": 30,
+        "02_capacity_hell.txt": 35,
+        "03_ultimate_challenge.txt": 26 * 5 // 4,
+        # Challenger
+        "01_the_impossible_dream.txt": 43 * 5 // 4,
+    }
 
-    hard_maps = [
-        "maps/hard/01_maze_nightmare.txt",
-        "maps/hard/02_capacity_hell.txt",
-        "maps/hard/03_ultimate_challenge.txt",
-    ]
-
-    challenger_map = "maps/challenger/01_the_impossible_dream.txt"
-
-    threshold = None
-    if sys.argv[1] in easy_maps:
-        threshold = 10 * 5 // 4
-
-    elif sys.argv[1] in medium_maps:
-        threshold = 30 * 5 // 4
-
-    elif sys.argv[1] in hard_maps:
-        threshold = 60 * 5 // 4
-
-    elif sys.argv[1] == challenger_map:
-        threshold = 43 * 5 // 4
+    threshold: int | None = None
+    threshold = turn_limits.get(Path(map_path).name)
 
     try:
         fly_in(sys.argv[1], threshold)
@@ -215,3 +214,7 @@ if __name__ == "__main__":
             file=sys.stderr,
         )
         sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

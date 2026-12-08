@@ -52,6 +52,6 @@ def test_parse_metadata_with_whitespace() -> None:
 
 def test_reject_regular_hub_with_invalid_capacity() -> None:
     with pytest.raises(ValueError) as exc_info:
-        parser_instance.parse_map("maps/easy/03_basic_capacity.txt")
+        parser_instance.parse_map("tests/test_maps/negaive_capacity.txt")
 
     assert "Max drone count must be a positive integer" in str(exc_info.value)
