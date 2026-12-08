@@ -277,15 +277,31 @@ class SimulationEngine:
 
     def run_simulation(self) -> Iterator[TurnResult]:
         """Run turns until every drone has reached the end hub."""
+        previous_delivered_drones = 0
+
         while True:
-            delivered_counter = 0
+            current_delivered_drones = 0
+            is_progress = False
 
             turn_result = self.run_move_turn()
-            yield turn_result
+            for drone_state in turn_result.drone_states:
+                if drone_state.current_situation == "delivered":
+                    current_delivered_drones += 1
+                elif drone_state.current_situation in ["moved", "in_transit"]:
+                    is_progress = True
 
-            for drone in turn_result.drone_states:
-                if drone.current_situation == "delivered":
-                    delivered_counter += 1
+            is_deliver = current_delivered_drones > previous_delivered_drones
+            previous_delivered_drones = current_delivered_drones
 
-            if delivered_counter == len(turn_result.drone_states):
+            if is_progress or is_deliver:
+                yield turn_result
+
+            else:
+                raise RuntimeError(
+                    f"No progress recorded at turn "
+                    f"{turn_result.turn_round_number}"
+                )
+
+            print(turn_result.turn_round_number)
+            if current_delivered_drones == len(turn_result.drone_states):
                 return

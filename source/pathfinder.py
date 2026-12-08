@@ -116,7 +116,11 @@ class Pathfinder:
         main_connection_list: list[data_classes.Connection],
     ) -> list[tuple[int, list[data_classes.Zone]]]:
         if len(main_route_list) == 0 or len(main_connection_list) == 0:
-            raise ValueError
+            raise ValueError(
+                "There is no main route or connection list created. "
+                "Cannot generate alternative routes without the main route "
+                "and connections."
+            )
 
         start_zone = main_route_list[0]
         end_zone = main_route_list[len(main_route_list) - 1]

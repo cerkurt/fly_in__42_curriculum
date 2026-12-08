@@ -271,9 +271,7 @@ class Parser:
 
                 except ValueError as e:
                     raise ValueError(
-                        f"[{type(e).__name__}]: {e}.\n"
-                        f"Invalid map input at line "
-                        f"{line_number}."
+                        f"{e} Invalid map input at line {line_number}."
                     ) from e
 
             elif raw_line.startswith("connection"):
@@ -281,9 +279,7 @@ class Parser:
                     self.is_valid_connection(raw_line, map_graph)
                 except ValueError as e:
                     raise ValueError(
-                        f"[{type(e).__name__}]: {e}.\n"
-                        f"Invalid map input at line "
-                        f"{line_number}."
+                        f"{e} Invalid map input at line {line_number}."
                     ) from e
 
             else:
