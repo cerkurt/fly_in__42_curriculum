@@ -19,7 +19,7 @@ ANSI_COLORS: dict[str, str] = {
     "maroon": "\033[38;5;52m",
 }
 
-DEFAULT_COLOR = ANSI_COLORS["cyan"]
+DEFAULT_COLOR = "\033[30;103m"
 
 ERROR_BG_RED = "\033[41m"
 

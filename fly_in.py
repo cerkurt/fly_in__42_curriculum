@@ -82,6 +82,7 @@ def fly_in(map_path: str) -> None:
         graphic_object=map_graph, drone_list=drone_list, end_zone=end_zone
     )
 
+    is_color = sys.stdout.isatty()
     delivered_drones: set[int] = set()
 
     for turn_result in simulator_instance.run_simulation():
@@ -98,22 +99,19 @@ def fly_in(map_path: str) -> None:
 
             location = drone.current_location
             if isinstance(location, data_classes.Zone):
-                if (
-                    location.color is not None
-                    and location.color in C.ANSI_COLORS.keys()
-                ):
-                    zone_color = C.ANSI_COLORS[location.color]
-                else:
-                    zone_color = C.DEFAULT_COLOR
                 location_name = location.name
+                if is_color and location.color is not None:
+                    zone_color = C.ANSI_COLORS.get(
+                        location.color, C.DEFAULT_COLOR
+                    )
+                    location_name = f"{zone_color}{location_name}{C.RESET}"
+
             else:
                 location_name = (
                     f"{location.zone_a.name}-{location.zone_b.name}"
                 )
 
-            turn_moves.append(
-                f"D{drone.drone_id}-{zone_color}{location_name}{C.RESET}"
-            )
+            turn_moves.append(f"D{drone.drone_id}-{location_name}")
 
         print(" ".join(turn_moves), flush=True)
         time.sleep(0.42)
