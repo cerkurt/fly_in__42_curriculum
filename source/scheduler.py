@@ -6,36 +6,6 @@ from source import (
 
 
 class Scheduler:
-    def create_drones(
-        self,
-        drone_count: int,
-        main_route: list[data_classes.Zone],
-        alternative_routes: list[list[data_classes.Zone]],
-    ) -> list[data_classes.Drone]:
-        """Build fresh drones for a simulation."""
-        drones: list[data_classes.Drone] = []
-        assigned_alternative_count = 0
-
-        for drone_id in range(1, drone_count + 1):
-            assigned_route = main_route
-
-            if drone_id % 2 == 0 and alternative_routes:
-                route_index = assigned_alternative_count % len(
-                    alternative_routes
-                )
-                assigned_route = alternative_routes[route_index]
-                assigned_alternative_count += 1
-
-            drones.append(
-                data_classes.Drone(
-                    drone_id=drone_id,
-                    position=main_route[0],
-                    route=assigned_route,
-                )
-            )
-
-        return drones
-
     def name_the_routes(
         self,
         alternative_routes: list[tuple[int, list[data_classes.Zone]]],
@@ -64,7 +34,9 @@ class Scheduler:
         for name, alternatives in route_plans.items():
             trial = simulator.SimulationEngine(
                 map_graph,
-                self.create_drones(drone_count, main_route, alternatives),
+                self.create_drones_with_routes(
+                    drone_count, main_route, alternatives
+                ),
                 end_zone,
             )
             try:
@@ -84,3 +56,33 @@ class Scheduler:
                 best_route_name = route_name
 
         return route_plans[best_route_name]
+
+    def create_drones_with_routes(
+        self,
+        drone_count: int,
+        main_route: list[data_classes.Zone],
+        alternative_routes: list[list[data_classes.Zone]],
+    ) -> list[data_classes.Drone]:
+        """Build fresh drones for a simulation."""
+        drones: list[data_classes.Drone] = []
+        assigned_alternative_count = 0
+
+        for drone_id in range(1, drone_count + 1):
+            assigned_route = main_route
+
+            if drone_id % 2 == 0 and alternative_routes:
+                route_index = assigned_alternative_count % len(
+                    alternative_routes
+                )
+                assigned_route = alternative_routes[route_index]
+                assigned_alternative_count += 1
+
+            drones.append(
+                data_classes.Drone(
+                    drone_id=drone_id,
+                    position=main_route[0],
+                    route=assigned_route,
+                )
+            )
+
+        return drones

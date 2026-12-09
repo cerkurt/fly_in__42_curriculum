@@ -4,17 +4,19 @@ from source import (
     pathfinder,
     data_classes,
     scheduler,
+    visualizator,
     colors as C,
 )
 
 from pydantic import ValidationError
 from pathlib import Path
 
-import time
 import sys
 import traceback
 
 parser_instance = parser.Parser()
+scheduler_instance = scheduler.Scheduler()
+visualizator_instance = visualizator.Visualizator()
 
 
 def get_error_location(error: BaseException) -> str:
@@ -83,43 +85,21 @@ def fly_in(map_path: str, threshold: int | None) -> None:
         main_route, route_connections
     )
 
-    simulator_instance = simulator.SimulationEngine(
-        graphic_object=map_graph, drone_list=drone_list, end_zone=end_zone
+    named_routes = scheduler_instance.name_the_routes(alternative_routes)
+    best_route_plan = scheduler_instance.select_best_route_plan(
+        main_route, map_graph, drone_count, end_zone, named_routes
+    )
+    drones_with_assigned_routes = scheduler_instance.create_drones_with_routes(
+        drone_count, main_route, best_route_plan
     )
 
-    is_color = sys.stdout.isatty()
-    delivered_drones: set[int] = set()
+    simulator_instance = simulator.SimulationEngine(
+        graphic_object=map_graph,
+        drone_list=drones_with_assigned_routes,
+        end_zone=end_zone,
+    )
 
-    for turn_result in simulator_instance.run_simulation():
-        turn_moves: list[str] = []
-
-        for drone in turn_result.drone_states:
-            if drone.current_situation == "waiting":
-                continue
-
-            if drone.current_situation == "delivered":
-                if drone.drone_id in delivered_drones:
-                    continue
-                delivered_drones.add(drone.drone_id)
-
-            location = drone.current_location
-            if isinstance(location, data_classes.Zone):
-                location_name = location.name
-                if is_color and location.color is not None:
-                    zone_color = C.ANSI_COLORS.get(
-                        location.color, C.DEFAULT_COLOR
-                    )
-                    location_name = f"{zone_color}{location_name}{C.RESET}"
-
-            else:
-                location_name = (
-                    f"{location.zone_a.name}-{location.zone_b.name}"
-                )
-
-            turn_moves.append(f"D{drone.drone_id}-{location_name}")
-
-        print(" ".join(turn_moves), flush=True)
-        time.sleep(0.42)
+    visualizator_instance.color_the_terminal(simulator_instance)
 
     if threshold is not None:
         if simulator_instance.round_counter <= threshold:
