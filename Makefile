@@ -1,7 +1,7 @@
 export PATH := $(HOME)/.local/bin:$(PATH)
 
 UV = $(HOME)/.local/bin/uv
-MAP ?= maps/easy/02_simple_fork.txt
+MAP ?= maps/challenger/01_the_impossible_dream.txt
 
 .PHONY: install run debug clean lint lint-strict
 

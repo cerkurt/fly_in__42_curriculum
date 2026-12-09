@@ -1,4 +1,11 @@
-from source import parser, simulator, pathfinder, data_classes, colors as C
+from source import (
+    parser,
+    simulator,
+    pathfinder,
+    data_classes,
+    scheduler,
+    colors as C,
+)
 
 from pydantic import ValidationError
 from pathlib import Path
@@ -61,32 +68,20 @@ def fly_in(map_path: str, threshold: int | None) -> None:
 
     _, main_route = pathfinder_instance.find_route(start_zone, end_zone)
 
-    connections: list[data_classes.Connection] = []
-    for zone in main_route:
-        connection = map_graph.get_connections(zone.name)
-        for connection_name in connection:
-            if connection_name.zone_a.name == next_z
-        connections.append(connection)
+    route_connections: list[data_classes.Connection] = []
+    for zone, next_zone in zip(main_route, main_route[1:]):
+        zone_connections = map_graph.get_connections(zone.name)
+        for connection in zone_connections:
+            if next_zone.name in [
+                connection.zone_a.name,
+                connection.zone_b.name,
+            ]:
+                route_connections.append(connection)
+                break
 
     alternative_routes = pathfinder_instance.find_alternative_routes(
-        main_route, connections
+        main_route, route_connections
     )
-
-    drone_list: list[data_classes.Drone] = []
-    for drone_id in range(1, drone_count + 1):
-        assigned_route = main_route
-        if drone_id % 2 != 0:
-            assigned_route = main_route
-        if drone_id % 2 == 0:
-            for route in alternative_routes:
-                assigned_route = route[1]
-
-        drone_instance = data_classes.Drone(
-            drone_id=drone_id,
-            position=start_zone,
-            route=assigned_route,
-        )
-        drone_list.append(drone_instance)
 
     simulator_instance = simulator.SimulationEngine(
         graphic_object=map_graph, drone_list=drone_list, end_zone=end_zone
