@@ -1,6 +1,6 @@
 #  run the file with 'uv run python -m pytest -s -q' from the root
 
-from source import parser
+from source import colors as C, parser
 
 import pytest
 
@@ -8,7 +8,7 @@ parser_instance = parser.Parser()
 
 
 def test_parse_linear_map() -> None:
-    print("==== Test parse linear map ====\n")
+    print(f"{C.ANSI_COLORS["yellow"]}==== Test parse linear map ===={C.RESET}")
     parsed_map = parser_instance.parse_map("maps/easy/01_linear_path.txt")
 
     drone_count, map_graph = parsed_map
@@ -33,7 +33,10 @@ def test_parse_linear_map() -> None:
 
 
 def test_parse_metadata_with_whitespace() -> None:
-    print("==== Test parse metadata with space ====\n")
+    print(
+        f"{C.ANSI_COLORS["yellow"]}==== Test parse metadata with space "
+        f"===={C.RESET}"
+    )
     parsed_map = parser_instance.parse_map("maps/easy/02_simple_fork.txt")
 
     drone_count, map_graph = parsed_map
@@ -51,6 +54,10 @@ def test_parse_metadata_with_whitespace() -> None:
 
 
 def test_reject_regular_hub_with_invalid_capacity() -> None:
+    print(
+        f"{C.ANSI_COLORS["yellow"]}==== Test with invalid link capacity "
+        f"===={C.RESET}\n"
+    )
     with pytest.raises(ValueError) as exc_info:
         parser_instance.parse_map("tests/test_maps/negaive_capacity.txt")
 

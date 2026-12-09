@@ -1,4 +1,4 @@
-from source import simulator, data_classes, colors as C
+from . import colors as C, data_classes, simulator
 
 import sys
 import time

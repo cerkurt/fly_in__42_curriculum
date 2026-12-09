@@ -134,8 +134,8 @@ Hedef: Subject'in en kritik hareket kurallarını eksiksiz uygulamak.
 ✅ In-flight drone'ların connection kapasitesini doğru kullanmasını sağla.
 ✅ Aynı turn'de bir drone çıkarken başka drone'un zone'a girmesini destekle.
 ✅ Çakışan hareket taleplerinde güvenli bekleme kararı ver.
-[ ] Head-on movement ve dar boğaz senaryolarını test et.
-[ ] Döngüsel beklemeler ve deadlock senaryoları için testler oluştur.
+✅ Head-on movement ve dar boğaz senaryolarını test et.
+✅ Döngüsel beklemeler ve deadlock senaryoları için testler oluştur.
 
 Restricted zone neden özel?
 Örnek: A → B (restricted)
@@ -167,17 +167,17 @@ kapasiteleri, eşzamanlı giriş/çıkış ve beklemeler hatasız çalışıyor.
 
 Phase 6 — Multi-Path Optimization
 Hedef: Sadece geçerli değil, düşük turn sayılı çözümler üretmek.
-[ ] İlk çözümün toplam turn sayısını baseline olarak kaydet.
-[ ] Tek shortest path kullanımının darboğazlarını tespit et.
+✅ İlk çözümün toplam turn sayısını baseline olarak kaydet.
+✅ Tek shortest path kullanımının darboğazlarını tespit et.
 [ ] Alternatif path'leri path cost ve kapasiteye göre değerlendir.
-[ ] Drone'ları birden fazla rota arasında dağıtan algoritma oluştur.
+✅ Drone'ları birden fazla rota arasında dağıtan algoritma oluştur.
 [ ] Path throughput ve bottleneck capacity hesaplamalarını tasarla.
 [ ] Drone'ların start'tan hangi turn'de çıkacağını optimize et.
 [ ] Gerektiğinde drone'ları bilinçli olarak beklet.
 ✅ Priority zone'ları eşit maliyetli seçeneklerde tercih et.
 [ ] Her turn'de mümkün olan güvenli hareketleri artır.
 [ ] Path reservation ve congestion-aware scheduling uygula.
-[ ] Farklı path dağılımlarının toplam turn sayılarını karşılaştır.
+✅ Farklı path dağılımlarının toplam turn sayılarını karşılaştır.
 [ ] Gerektiğinde farklı map topolojileri için farklı strateji kullan.
 [ ] Pathfinding sonuçlarını cache'leyerek gereksiz hesaplamaları azalt.
 [ ] Sonuçları subject benchmark'larıyla karşılaştır.
@@ -227,16 +227,16 @@ Phase 8 — Testing & Performance Benchmarks
 Hedef: Evaluation sırasında farklı map'lerle karşılaştığında sistemin güvenilir kalması.
 [ ] Parser için positive ve negative unit test'leri tamamla.
 [ ] Pathfinding için blocked, disconnected, weighted ve cyclic graph testlerini tamamla.
-[ ] Simulation için her turn sonunda zone occupancy invariant'larını kontrol et.
-[ ] Connection capacity invariant'larını test et.
+✅ Simulation için her turn sonunda zone occupancy invariant'larını kontrol et.
+✅ Connection capacity invariant'larını test et.
 ✅ Restricted movement'ın tam 2 turn sürdüğünü doğrula.
 ✅ Delivered drone sayısının doğru olduğunu kontrol et.
-[ ] Hiçbir drone'un kaybolmadığını veya iki konumda birden bulunmadığını doğrula.
-[ ] Farklı drone sayıları ve yüksek kapasiteli bağlantılarla test et.
+✅ Hiçbir drone'un kaybolmadığını veya iki konumda birden bulunmadığını doğrula.
+✅ Farklı drone sayıları ve yüksek kapasiteli bağlantılarla test et.
 [ ] Random küçük map'lerle stress test yap.
 ✅ Bütün subject benchmark map'lerini çalıştır.
 [ ] Turn sayısı, execution time ve başarısız testleri raporla.
-[ ] Regression test oluştur; optimizasyonların eski doğru davranışları bozmadığını kontrol et.
+✅ Regression test oluştur; optimizasyonların eski doğru davranışları bozmadığını kontrol et.
 ✅ make lint ile flake8 ve mypy hatalarını sıfırla.
 ✅ Geçersiz map'lerde traceback yerine kontrollü hata mesajı verildiğini doğrula.
 

@@ -1,11 +1,11 @@
 from source import (
-    parser,
-    simulator,
-    pathfinder,
-    data_classes,
-    scheduler,
-    visualizator,
     colors as C,
+    data_classes,
+    parser,
+    pathfinder,
+    scheduler,
+    simulator,
+    visualizator,
 )
 
 from pydantic import ValidationError

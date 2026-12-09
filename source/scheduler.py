@@ -1,8 +1,4 @@
-from source import (
-    simulator,
-    graph,
-    data_classes,
-)
+from . import data_classes, graph, simulator
 
 
 class Scheduler:

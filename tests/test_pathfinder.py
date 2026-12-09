@@ -1,6 +1,6 @@
 #  run the file with 'uv run python -m pytest -s -q' from the root
 
-from source import parser, graph, pathfinder
+from source import colors as C, graph, parser, pathfinder
 
 import pytest
 
@@ -9,7 +9,10 @@ graph_instance = graph.Graph()
 
 
 def test_route_finder() -> None:
-    print("==== Test pathfinder route find ====\n")
+    print(
+        f"{C.ANSI_COLORS["yellow"]}==== Test pathfinder route find "
+        f"===={C.RESET}"
+    )
     parsed_map = parser_instance.parse_map(
         "maps/hard/03_ultimate_challenge.txt"
     )
@@ -33,12 +36,15 @@ def test_route_finder() -> None:
 
 
 def test_dijkstra_pathfinder() -> None:
-    print("==== Test dijkstra route find ====\n")
+    print(
+        f"{C.ANSI_COLORS["yellow"]}==== Test dijkstra route find "
+        f"===={C.RESET}"
+    )
     parsed_map = parser_instance.parse_map(
         "tests/test_maps/weighted_route.txt"
     )
 
-    drone_count, map_graph = parsed_map
+    _, map_graph = parsed_map
     pathfinder_instance = pathfinder.Pathfinder(map_graph)
 
     for zone in map_graph.zones_dictionary.values():
@@ -61,10 +67,12 @@ def test_dijkstra_pathfinder() -> None:
 
 
 def test_disconnected_map() -> None:
-    print("==== Test disconnected map ====\n")
+    print(
+        f"{C.ANSI_COLORS["yellow"]}==== Test disconnected map ===={C.RESET}\n"
+    )
     parsed_map = parser_instance.parse_map("tests/test_maps/disconnected.txt")
 
-    drone_count, map_graph = parsed_map
+    _, map_graph = parsed_map
     pathfinder_instance = pathfinder.Pathfinder(map_graph)
 
     with pytest.raises(ValueError, match="Cannot reach the end zone"):
@@ -75,10 +83,10 @@ def test_disconnected_map() -> None:
 
 
 def test_cycle_map() -> None:
-    print("==== Test cycle map ====\n")
+    print(f"{C.ANSI_COLORS["yellow"]}==== Test cycle map ===={C.RESET}")
     parsed_map = parser_instance.parse_map("tests/test_maps/cycle.txt")
 
-    drone_count, map_graph = parsed_map
+    _, map_graph = parsed_map
     pathfinder_instance = pathfinder.Pathfinder(map_graph)
 
     for zone in map_graph.zones_dictionary.values():
@@ -99,10 +107,10 @@ def test_cycle_map() -> None:
 
 
 def test_dead_end_map() -> None:
-    print("==== Test dead-end map ====\n")
+    print(f"{C.ANSI_COLORS["yellow"]}==== Test dead-end map ===={C.RESET}")
     parsed_map = parser_instance.parse_map("tests/test_maps/dead_end.txt")
 
-    drone_count, map_graph = parsed_map
+    _, map_graph = parsed_map
     pathfinder_instance = pathfinder.Pathfinder(map_graph)
 
     for zone in map_graph.zones_dictionary.values():
@@ -123,12 +131,15 @@ def test_dead_end_map() -> None:
 
 
 def test_single_connection_map() -> None:
-    print("==== Test single connection map ====\n")
+    print(
+        f"{C.ANSI_COLORS["yellow"]}==== Test single connection map "
+        f"===={C.RESET}"
+    )
     parsed_map = parser_instance.parse_map(
         "tests/test_maps/single_connection.txt"
     )
 
-    drone_count, map_graph = parsed_map
+    _, map_graph = parsed_map
     pathfinder_instance = pathfinder.Pathfinder(map_graph)
 
     for zone in map_graph.zones_dictionary.values():
